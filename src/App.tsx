@@ -14,7 +14,7 @@ import { toggleTheme, useTheme } from './lib/theme'
 import { formatTimeAgo, useNow } from './lib/time'
 import { FeedbackPickerPage, FeedbackRoute } from './pages/FeedbackPage'
 
-type AppProject = { name: string; slug: string; description: string; status?: string; tags?: string[]; version: string; downloads?: string; size?: string; accent: string; initials: string; icon?: string; screenshot?: string; apkUrl: string; playTestUrl?: string; repoUrl?: string }
+type AppProject = { name: string; slug: string; description: string; status?: string; tags?: string[]; version: string; downloads?: string; size?: string; accent: string; initials: string; icon?: string; screenshot?: string; apkUrl: string; playTestUrl?: string; playStoreUrl?: string; repoUrl?: string }
 type WebsiteProject = { name: string; slug: string; description: string; url: string; repoUrl?: string; image?: string; tags: string[]; tone: string }
 const apps: AppProject[] = projects.apps
 const websites: WebsiteProject[] = projects.websites
@@ -63,6 +63,7 @@ function PhoneSkeleton() {
 function AppCard({ app }: { app: AppProject }) {
   const iconUrl = app.icon ? appIcons[`./assets/app-icons/${app.icon}`] : undefined
   const screenshotUrl = app.screenshot ? appScreenshots[`./assets/app-screenshots/${app.screenshot}`] : undefined
+  const playUrl = app.playStoreUrl ?? app.playTestUrl
   return <article className="app-card scroll-reveal" style={{ '--app-accent': app.accent } as React.CSSProperties}>
     <div className="app-card-top">
       <div className="app-card-info">
@@ -74,11 +75,11 @@ function AppCard({ app }: { app: AppProject }) {
     </div>
     <ul className="app-meta"><li><History size={14} /> v{app.version}</li><li>{app.downloads ? <><Download size={14} /> {app.downloads} downloads</> : <span className="app-new">New</span>}</li>{app.size && <li><Database size={14} /> {app.size}</li>}</ul>
     <AppUpdated apkUrl={app.apkUrl} />
-    <div className={`download-row${app.playTestUrl ? ' has-play' : ''}`}>
+    <div className={`download-row${playUrl ? ' has-play' : ''}`}>
       <a className="download-button" href={getApkUrl(app.apkUrl)} download rel="noreferrer" aria-label={`Download ${app.name} APK from GitHub${app.size ? ` (${app.size})` : ''}`}><Download size={16} /><span>APK<small>GitHub</small></span></a>
-      {app.playTestUrl && <>
-        <a className="download-button is-play" href={app.playTestUrl} target="_blank" rel="noreferrer" aria-label={`Get ${app.name} from Play Store internal testing (opens in a new tab)`}><Play size={16} /><span>AAB · Play<small>Internal test</small></span></a>
-        <CopyLinkButton url={app.playTestUrl} label={`Copy ${app.name} internal test link`} />
+      {playUrl && <>
+        <a className="download-button is-play" href={playUrl} target="_blank" rel="noreferrer" aria-label={`Get ${app.name} from the Play Store${app.playStoreUrl ? '' : ' internal testing'} (opens in a new tab)`}><Play size={16} /><span>{app.playStoreUrl ? 'Play Store' : 'AAB · Play'}<small>{app.playStoreUrl ? 'Public' : 'Internal test'}</small></span></a>
+        <CopyLinkButton url={playUrl} label={`Copy ${app.name} ${app.playStoreUrl ? 'Play Store' : 'internal test'} link`} />
       </>}
     </div>
     <div className="card-links">{app.repoUrl && <SourceLink name={app.name} repoUrl={app.repoUrl} />}<FeedbackLink name={app.name} slug={app.slug} /></div>
