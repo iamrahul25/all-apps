@@ -204,6 +204,7 @@ h1 { margin-top: 1px; font-family: var(--font-hand); font-size: var(--text-hero)
 .app-updated-refresh.is-spinning svg { animation: spin .8s linear infinite; }
 .download-row { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 16px; }
 .download-row.has-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 46px; }
+.download-row.has-play.play-only { grid-template-columns: minmax(0, 1fr) 46px; }
 .download-button { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 46px; padding: 6px 10px; border-radius: 9px; background: var(--app-accent, var(--apps-default-accent)); color: #fff; font-size: var(--text-sm); font-weight: 600; text-decoration: none; box-shadow: 0 10px 18px -12px var(--app-accent); }
 .download-button svg { flex: none; }
 .download-row.has-play .download-button { gap: 7px; padding: 6px 8px; }
