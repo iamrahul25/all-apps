@@ -1,4 +1,4 @@
-import { ArrowRight, ChartNoAxesColumnIncreasing, Check, CheckCircle2, Code2, Coffee, Copy, Database, Download, ExternalLink, Globe2, GraduationCap, History, Home, ImageIcon, Lightbulb, LogOut, Mail, Menu, MessageSquareWarning, MessagesSquare, Moon, Play, Plus, RefreshCw, Settings, ShieldCheck, Smartphone, Sun, Trash2, UserRound, X } from 'lucide-react'
+import { ArrowRight, ChartNoAxesColumnIncreasing, Check, CheckCircle2, Code2, Coffee, Copy, Database, Disc3, Download, ExternalLink, Globe2, GraduationCap, History, Home, ImageIcon, Lightbulb, LogOut, Mail, Menu, MessageSquareWarning, MessagesSquare, Moon, Pause, Play, Plus, RefreshCw, Settings, ShieldCheck, Smartphone, Sun, Trash2, UserRound, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import heroDark from './assets/hero-dark.webp'
@@ -13,6 +13,8 @@ import { promptInstall, useCanInstall } from './lib/install'
 import { toggleTheme, useTheme } from './lib/theme'
 import { formatTimeAgo, useNow } from './lib/time'
 import { FeedbackPickerPage, FeedbackRoute } from './pages/FeedbackPage'
+import { AlbumArt, MusicPage } from './pages/MusicPage'
+import { togglePlay, useMusic } from './lib/music'
 
 type AppProject = { name: string; slug: string; description: string; status?: string; tags?: string[]; version: string; downloads?: string; size?: string; accent: string; initials: string; icon?: string; screenshot?: string; apkUrl?: string; playTestUrl?: string; playStoreUrl?: string; repoUrl?: string }
 type WebsiteProject = { name: string; slug: string; description: string; url: string; repoUrl?: string; image?: string; tags: string[]; tone: string }
@@ -132,6 +134,7 @@ const navItems = [
   { to: '/', label: 'Home', icon: Home, accent: '#f5a524', end: true },
   { to: '/websites', label: 'Websites', icon: Globe2, accent: '#5a64b8' },
   { to: '/apps', label: 'Apps', icon: Smartphone, accent: '#3f9a5c' },
+  { to: '/music', label: 'Music', icon: Disc3, accent: '#e0569b' },
   { to: '/suggest', label: 'Feedback', icon: MessagesSquare, accent: '#7d4fc0' },
   { to: '/problem', label: 'Problem', icon: MessageSquareWarning, accent: '#d6524c' },
   { to: '/demand', label: 'Demand', icon: Lightbulb, accent: '#eba21a' },
@@ -170,11 +173,23 @@ function InstallButton({ iconSize }: { iconSize: number }) {
   return <button className="install-button" type="button" onClick={promptInstall}><Download size={iconSize} /> Install app</button>
 }
 
+function MiniPlayer() {
+  const { tracks, currentId, playing } = useMusic()
+  const track = tracks.find((t) => t.id === currentId)
+  if (!track) return null
+  return <div className={`mini-player${playing ? ' is-playing' : ''}`} style={{ '--hue': track.art.hue } as React.CSSProperties}>
+    <span className="mini-disc" aria-hidden="true"><AlbumArt art={track.art} id={`mini-${track.id}`} /></span>
+    <Link className="mini-text" to="/music" title="Open the Vinyl Room"><strong>{track.title}</strong><span>{track.artist}</span></Link>
+    <button type="button" className="mini-btn" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}</button>
+  </div>
+}
+
 function Shell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const mobileNavRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const isAdmin = useAdminSession() !== null
+  const musicPlaying = useMusic().playing
   // Opening an item at /suggest/<app>/<id> must keep the board mounted, so pages are keyed by their first two segments.
   const pageKey = pathname.split('/').slice(0, 3).join('/')
 
@@ -199,9 +214,9 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return <main>
     <aside className="sidebar"><Link className="wordmark" to="/">RK<span>.</span></Link><nav className="side-nav" aria-label="Primary navigation">
-      {navItems.map(({ to, label, icon: Icon, accent, end }) => <NavLink key={to} to={to} end={end} className={({ isActive }) => isActive ? 'active' : ''} style={{ '--nav-accent': accent } as React.CSSProperties}><span className="side-nav-icon"><Icon size={17} /></span> {label}</NavLink>)}
+      {navItems.map(({ to, label, icon: Icon, accent, end }) => <NavLink key={to} to={to} end={end} className={({ isActive }) => isActive ? 'active' : ''} style={{ '--nav-accent': accent } as React.CSSProperties}><span className="side-nav-icon"><Icon size={17} /></span> {label}{to === '/music' && musicPlaying && <span className="nav-eq" aria-label="Playing"><i /><i /><i /></span>}</NavLink>)}
     </nav>{isAdmin && <Link className="admin-badge" to="/admin" title="Logged in as admin"><ShieldCheck size={14} /> Admin</Link>}
-      <div className="sidebar-footer"><div className="sidebar-actions"><InstallButton iconSize={17} /><SidebarThemeSwitch /></div>
+      <div className="sidebar-footer">{pathname !== '/music' && <MiniPlayer />}<div className="sidebar-actions"><InstallButton iconSize={17} /><SidebarThemeSwitch /></div>
         <Link className="build-card" to="/apps" aria-label="Ideas, build, ship, repeat: explore my work"><span className="build-card-label">Ideas</span><strong>Build<br />Ship<br />Repeat</strong><ArrowRight size={18} /><RocketArt /></Link>
       </div></aside>
     <nav className="mobile-topbar" aria-label="Mobile navigation" ref={mobileNavRef}><Link className="wordmark" to="/">RK<span>.</span></Link><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button><div className={`mobile-menu${menuOpen ? ' open' : ''}`} id="mobile-menu">{navItems.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} onClick={() => setMenuOpen(false)}><Icon size={16} /> {label}</NavLink>)}{isAdmin && <NavLink className="mobile-admin-link" to="/admin" onClick={() => setMenuOpen(false)}><ShieldCheck size={16} /> Admin</NavLink>}<InstallButton iconSize={16} /><ThemeToggle iconSize={16} /></div></nav>
@@ -377,7 +392,7 @@ function AdminPage() {
 }
 
 function App() {
-  return <BrowserRouter><Shell><Routes><Route path="/" element={<HomePage />} /><Route path="/apps" element={<AppsPage />} /><Route path="/websites" element={<WebsitesPage />} /><Route path="/about" element={<AboutPage />} /><Route path="/problem" element={<RequestPage type="problem" />} /><Route path="/demand" element={<RequestPage type="demand" />} /><Route path="/admin" element={<AdminPage />} /><Route path="/suggest" element={<FeedbackPickerPage />} /><Route path="/suggest/:slug/:id?" element={<FeedbackRoute />} /></Routes></Shell></BrowserRouter>
+  return <BrowserRouter><Shell><Routes><Route path="/" element={<HomePage />} /><Route path="/apps" element={<AppsPage />} /><Route path="/music" element={<MusicPage />} /><Route path="/websites" element={<WebsitesPage />} /><Route path="/about" element={<AboutPage />} /><Route path="/problem" element={<RequestPage type="problem" />} /><Route path="/demand" element={<RequestPage type="demand" />} /><Route path="/admin" element={<AdminPage />} /><Route path="/suggest" element={<FeedbackPickerPage />} /><Route path="/suggest/:slug/:id?" element={<FeedbackRoute />} /></Routes></Shell></BrowserRouter>
 }
 
 export default App

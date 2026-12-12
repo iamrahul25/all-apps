@@ -6,7 +6,7 @@ React/Vite frontend with a Cloudflare Worker API and **Cloudflare D1** (SQLite) 
 
 | Part | Host | URL |
 |------|------|-----|
-| Frontend | Vercel (project `all-apps`) | https://all-apps-murex.vercel.app |
+| Frontend | Vercel (project `all-apps`) | https://rk25.vercel.app |
 | Backend API | Cloudflare Workers (`rahuls-digital-shelf-api`) | https://rahuls-digital-shelf-api.iamrahul25.workers.dev/api |
 | Database | Cloudflare D1 (`rahuls_digital_shelf`) | Bound to the Worker as `DB` |
 
@@ -197,7 +197,7 @@ The deployed Worker does **not** read `.env`. Production values are stored in Cl
 | Secret | Required | Purpose | Current value |
 |--------|----------|---------|---------------|
 | `ADMIN_PASSWORD` | Yes, for `/admin` | Admin login password; also signs admin tokens | Private |
-| `FRONTEND_ORIGIN` | Recommended | Allowed CORS origin; defaults to `*` if unset | `https://all-apps-murex.vercel.app` |
+| `FRONTEND_ORIGIN` | Recommended | Allowed CORS origins, comma-separated; defaults to `*` if unset | `https://rk25.vercel.app,https://all-apps-murex.vercel.app` |
 
 Add a new secret or change an existing one (Wrangler prompts for the value, so it never lands in shell history):
 
@@ -259,7 +259,7 @@ npx vercel login
 
 # Backend (after registering the workers.dev subdomain)
 npm run deploy:backend
-npx wrangler secret put FRONTEND_ORIGIN --config worker/wrangler.toml   # https://all-apps-murex.vercel.app
+npx wrangler secret put FRONTEND_ORIGIN --config worker/wrangler.toml   # https://rk25.vercel.app,https://all-apps-murex.vercel.app
 npx wrangler secret put ADMIN_PASSWORD --config worker/wrangler.toml    # your admin password
 
 # Frontend

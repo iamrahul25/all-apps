@@ -158,6 +158,7 @@ const jsonHeaders = { 'Content-Type': 'application/json' }
 function corsHeaders(origin: string) {
   return {
     'Access-Control-Allow-Origin': origin,
+    Vary: 'Origin',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Feedback-Key',
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
   }
@@ -606,7 +607,10 @@ const routes: [methods: string[], pattern: RegExp, handler: Handler][] = [
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const origin = env.FRONTEND_ORIGIN || '*'
+    // FRONTEND_ORIGIN may list several origins, comma-separated.
+    const allowed = (env.FRONTEND_ORIGIN || '*').split(',').map(value => value.trim())
+    const requestOrigin = request.headers.get('Origin') ?? ''
+    const origin = allowed.includes(requestOrigin) ? requestOrigin : allowed[0]
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) })
     const url = new URL(request.url)
     const path = url.pathname.replace(/\/$/, '')
